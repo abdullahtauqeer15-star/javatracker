@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java Progress Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    ul { list-style: none; padding: 0; text-align: left; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      margin: 8px 0;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+    li.completed {
+      background: #d1f7d6;
+      text-decoration: line-through;
+      color: #555;
+    }
+    input[type="checkbox"] { transform: scale(1.3); }
+
+    /* Popup notification */
+    #popup {
+      visibility: hidden;
+      min-width: 300px;
+      background: #333;
+      color: #fff;
+      text-align: center;
+      border-radius: 10px;
+      padding: 16px;
+      position: fixed;
+      z-index: 1000;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      font-size: 18px;
+      opacity: 0;
+      transition: opacity 0.5s, bottom 0.5s;
+    }
+    #popup.show {
+      visibility: visible;
+      opacity: 1;
+      bottom: 50px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>🚀 Java Learning Progress Tracker</header>
+
+  <div class="container">
+    <p>Mark each topic as you complete it!</p>
+    <ul id="topicList"></ul>
+  </div>
+
+  <!-- Popup -->
+  <div id="popup"></div>
+
+  <script>
+    const topics = [
+      "Introduction to Java & Setup (JDK, JRE, JVM)",
+      "Hello World Program",
+      "Data Types & Variables",
+      "Operators (Arithmetic, Relational, Logical, Bitwise)",
+      "Control Statements (if-else, switch)",
+      "Loops (for, while, do-while, for-each)",
+      "Arrays (1D, 2D, Multi-dimensional)",
+      "Strings & String Methods",
+      "StringBuffer & StringBuilder",
+      "Wrapper Classes",
+      "Type Casting & Type Conversion",
+      "Classes & Objects",
+      "Constructors & Constructor Overloading",
+      "this & super keywords",
+      "Static Members",
+      "Inheritance (Single, Multilevel, Hierarchical)",
+      "Polymorphism (Method Overloading & Overriding)",
+      "Abstraction (Abstract classes & Interfaces)",
+      "Encapsulation",
+      "Inner & Anonymous Classes",
+      "Packages & Access Modifiers",
+      "Enums",
+      "Annotations",
+      "Final Keyword",
+      "Object Class & Common Methods",
+      "Garbage Collection",
+      "Exception Handling Basics",
+      "Checked vs Unchecked Exceptions",
+      "try, catch, finally",
+      "throw & throws",
+      "Custom Exceptions",
+      "Introduction to Collections",
+      "List (ArrayList, LinkedList, Vector, Stack)",
+      "Set (HashSet, LinkedHashSet, TreeSet)",
+      "Map (HashMap, LinkedHashMap, TreeMap, Hashtable)",
+      "Queue & Deque",
+      "Iterator & ListIterator",
+      "Comparable vs Comparator",
+      "Collections Utility Class",
+      "File Class",
+      "Byte Stream vs Character Stream",
+      "BufferedReader & BufferedWriter",
+      "Scanner & Formatter",
+      "Object Serialization & Deserialization",
+      "NIO Package",
+      "Thread Class & Runnable Interface",
+      "Thread Lifecycle",
+      "Thread Synchronization",
+      "Inter-thread Communication",
+      "Executor Framework",
+      "Concurrency Utilities (Locks, Semaphores)",
+      "Lambda Expressions",
+      "Functional Interfaces",
+      "Streams API",
+      "Optional Class",
+      "Date & Time API",
+      "Default & Static Methods in Interfaces",
+      "var Keyword (Java 10)",
+      "Records (Java 14)",
+      "Sealed Classes (Java 17)",
+      "JDBC Basics",
+      "Connecting Java with MySQL",
+      "CRUD Operations with JDBC",
+      "PreparedStatement & CallableStatement",
+      "Transactions in JDBC",
+      "JUnit Basics",
+      "JUnit Annotations",
+      "Mockito Basics",
+      "Introduction to Maven/Gradle",
+      "Introduction to Spring Framework",
+      "Spring Boot Basics",
+      "Hibernate & ORM Concepts",
+      "Building REST APIs with Spring Boot",
+      "Mini Projects (Banking System, Library Management, etc.)",
+      "System Design Basics for Java Developers"
+    ];
+
+    const topicList = document.getElementById("topicList");
+    const popup = document.getElementById("popup");
+
+    // Load saved progress
+    let progress = JSON.parse(localStorage.getItem("javaProgress")) || {};
+
+    function renderTopics() {
+      topicList.innerHTML = "";
+      topics.forEach((topic, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>${topic}</span>
+          <input type="checkbox" ${progress[index] ? "checked" : ""} data-index="${index}">
+        `;
+        if (progress[index]) li.classList.add("completed");
+        topicList.appendChild(li);
+      });
+    }
+
+    function showPopup(message) {
+      popup.innerText = message;
+      popup.classList.add("show");
+      setTimeout(() => {
+        popup.classList.remove("show");
+      }, 3000); // hide after 3 sec
+    }
+
+    // Listen for checkbox changes
+    topicList.addEventListener("change", (e) => {
+      if (e.target.tagName === "INPUT") {
+        const index = e.target.dataset.index;
+        progress[index] = e.target.checked;
+        localStorage.setItem("javaProgress", JSON.stringify(progress));
+        renderTopics();
+        if (e.target.checked) {
+          const messages = [
+            "🎉 Awesome! You nailed it!",
+            "💪 Keep it up, future Java master!",
+            "🚀 One step closer to your goal!",
+            "🔥 You’re building real momentum!",
+            "🌟 Proud of your dedication!"
+          ];
+          showPopup(messages[Math.floor(Math.random() * messages.length)]);
+        }
+      }
+    });
+
+    renderTopics();
+  </script>
+
+</body>
+</html>
